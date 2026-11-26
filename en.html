@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWOT–QSPM Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a teaching tool that behaves like a strategist's working papers
+   IDEA the David SM 18e worksheets: factor lists -> 9-cell SWOT matrix -> QSPM table, each step a sheet
+   PICTURE the live sheet for the current step; on the decision sheet, ranked STAS bars with the winner on a yellow slab
+   COLOUR white ground, ink #101418, slate rules, warm yellow #ffd84a only for the chosen strategy; four quiet quadrant tints
+   TYPE Manrope 800 titles, Manrope text
+   LAYOUT title + stepper across the top, sheet full width beneath; quadrants 2x2 on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5a6470,#9aa5b1);--rule:light-dark(#dde2e8,#2a323b);--panel:light-dark(#f5f7f9,#171d24);--yel:#ffd84a;--yelk:#101418;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1f7a3f,#7fd69b);--so:light-dark(#e7f0fb,#16263a);--wo:light-dark(#eef7ec,#17291c);--st:light-dark(#fbf1e6,#33261a);--wt:light-dark(#f6eaf0,#2f1c26);--btn:light-dark(#101418,#eef1f4);--btnk:light-dark(#ffffff,#101418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{border-bottom:1px solid var(--rule);padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+.co{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.co label{font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:9px 11px;min-height:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #3b6fd8;outline-offset:1px}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--btn);background:var(--btn);color:var(--btnk);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+button.ghost:hover{border-color:var(--ink)}
+button.x{min-height:36px;min-width:36px;padding:0;background:transparent;color:var(--mut);border:0;font-size:20px;line-height:1}
+button.x:hover{color:var(--bad)}
+nav.steps{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav.steps a{flex:none;display:flex;gap:8px;align-items:center;padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.steps a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-size:13px}
+nav.steps a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+nav.steps a[aria-current=page] b{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:26px 0 60px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 20px;max-width:72ch}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px;background:var(--bg)}
+.card h3{margin:0 0 2px;font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{font-size:13px;color:var(--mut);font-weight:500}
+.hint{font-size:13px;color:var(--mut);margin:0 0 10px}
+.frow{display:grid;grid-template-columns:44px minmax(0,1fr) 36px;gap:6px;align-items:center;margin-bottom:6px}
+.code{font-weight:800;font-size:14px;white-space:nowrap}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1}
+.q-SO{background:var(--so)}.q-WO{background:var(--wo)}.q-ST{background:var(--st)}.q-WT{background:var(--wt)}
+.quad{border-radius:12px;padding:16px;border:1px solid var(--rule)}
+.quad h3{margin:0;font-size:18px}
+.quad .def{font-size:13px;color:var(--mut);margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{min-height:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--rule)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.slist{list-style:none;margin:10px 0 0;padding:0}
+.slist li{display:grid;grid-template-columns:auto minmax(0,1fr) 36px;gap:8px;align-items:start;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.slist .txt{outline:none;border-radius:6px;padding:2px 4px}
+.slist .txt:focus{background:var(--bg)}
+.refs{font-size:13px;color:var(--mut);white-space:nowrap}
+.empty{font-size:14px;color:var(--mut);padding:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:8px;text-align:left;vertical-align:top;font-size:14px}
+th{font-weight:700}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtx{min-width:760px;table-layout:fixed}
+.mtx td,.mtx th{border:1px solid var(--rule);font-size:13px}
+.mtx ol{margin:0;padding-left:20px}
+.qt{min-width:640px}
+.qt thead th{position:sticky;top:0;background:var(--bg);vertical-align:bottom}
+.qt td{vertical-align:middle}
+.qt .grp td{background:var(--panel);font-weight:800;font-size:13px}
+.ie{min-width:560px}
+.ie td:first-child{width:50%}
+.ie select.rt{width:210px;min-height:38px;padding:4px 6px;font-size:14px}
+.ieg{grid-template-columns:minmax(0,1fr)}
+.qt input.w{width:76px;min-height:38px;padding:6px 8px;text-align:right}
+.qt select{min-height:38px;padding:4px 6px;width:58px}
+.qt tr.dash td.sc{color:var(--mut)}
+.qt tr.warn td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.qt .wmsg{display:block;font-size:12px;color:var(--bad);font-weight:600}
+.qt tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.sh{font-size:13px;font-weight:700;max-width:22ch}
+.sh span{display:block;font-weight:500;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font-size:14px}
+.status .s{display:flex;gap:6px;align-items:center;font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.legend{font-size:13px;color:var(--mut);margin:12px 0 0}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pick label{display:grid;grid-template-columns:24px auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);cursor:pointer}
+.pick input{min-height:0;width:20px;height:20px;margin-top:2px}
+.res{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.bars .r{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;margin-bottom:14px;align-items:end}
+.bars .lab{font-size:14px;font-weight:600}
+.bars .lab b{font-weight:800;margin-right:6px}
+.bars .trk{grid-column:1;height:30px;background:var(--panel);border-radius:4px;overflow:hidden}
+.bars .fill{height:100%;background:color-mix(in srgb,var(--ink) 55%,var(--bg));transition:width .5s}
+.bars .r.win .fill{background:var(--yel)}
+.bars .v{grid-row:1/3;grid-column:2;align-self:end;text-align:right;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;line-height:30px}
+.slab{background:var(--yel);color:var(--yelk);border-radius:12px;padding:20px}
+.slab .k{font-size:13px;font-weight:700}
+.slab .big{font-size:clamp(40px,6vw,56px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:6px 0}
+.slab h3{margin:0 0 4px;font-size:20px;line-height:1.25}
+.checks{list-style:none;padding:0;margin:0 0 16px;font-size:14px}
+.checks li{padding:4px 0}
+.rec p{max-width:70ch}
+.contrib td{font-size:14px}
+textarea{width:100%;min-height:120px;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none;background:var(--btn);color:var(--btnk);border:1px solid var(--btn)}
+.bl.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.navbtns{display:flex;justify-content:space-between;gap:8px;margin-top:26px;flex-wrap:wrap}
+#panel{border:1px solid var(--rule);border-radius:12px;padding:16px;margin:16px 0 0;background:var(--panel)}
+#panel[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.sample{font-size:13px;color:var(--mut)}
+#who{font-size:14px;color:var(--ink);font-weight:600}
+#who button{min-height:32px;padding:0 10px;font-size:13px;margin-left:6px}
+.gate{max-width:520px}
+.gate label{display:block;font-weight:700;font-size:15px;margin:14px 0 4px}
+.gate input{width:100%}
+.gate .err{color:var(--bad);font-size:13px;font-weight:600;min-height:1.2em;margin-top:4px}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.g2,.pick{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bars .fill{transition:none}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101418">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SWOT-QSPM">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>SWOT–QSPM Studio</h1>
+    <div class="sample" id="who"></div>
+    <div class="sample" id="sampleNote">Sample data: Kopi Desa Sdn Bhd (a fictional company). Press "Start new" for your own case.</div>
+   </div>
+   <div class="co">
+    <label for="coName">Company</label><input id="coName" placeholder="Company name" style="width:220px">
+    <button class="ghost" id="dataBtn" type="button">Save / Load</button>
+    <a class="bl ghost" href="ms.html" id="langBtn" lang="ms">Bahasa Melayu</a>
+    <button class="ghost" id="resetBtn" type="button">Start new</button>
+   </div>
+  </div>
+  <div id="panel" hidden></div>
+  <nav class="steps" aria-label="Steps">
+   <a href="#swot"><b>1</b>SWOT factors</a>
+   <a href="#ife"><b>2</b>IFE &amp; EFE</a>
+   <a href="#matrix"><b>3</b>SWOT Matrix</a>
+   <a href="#select"><b>4</b>Select strategies</a>
+   <a href="#qspm"><b>5</b>QSPM</a>
+   <a href="#decision"><b>6</b>Decision</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap" id="view"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T={S:'Strengths',W:'Weaknesses',O:'Opportunities',T:'Threats'};
+const Q={SO:['S','O','SO Strategies','Use internal strengths to take advantage of external opportunities.'],WO:['W','O','WO Strategies','Improve internal weaknesses by taking advantage of external opportunities.'],ST:['S','T','ST Strategies','Use strengths to avoid or reduce the impact of external threats.'],WT:['W','T','WT Strategies','Defensive tactics: reduce internal weaknesses and avoid external threats.']};
+const VIEWS=['swot','ife','matrix','select','qspm','decision'];
+const KEY='swot-qspm-studio-en-v1';
+let uid=1;const nid=p=>p+(Date.now().toString(36))+(uid++);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=n=>(Math.round(n*100)/100).toFixed(2);
+
+function example(){
+ const mk=(t,arr)=>arr.map(([x,w])=>({id:nid(t),text:x,w}));
+ const f={
+  S:mk('S',[['Unique local coffee recipes that are hard to imitate',.15],['8,000 active loyalty programme members',.12],['Prices 15% lower than international chains',.10],['Strategic location in Bandar Hilir, Melaka',.10],['Long-term relationship with a Johor coffee bean supplier',.05]]),
+  W:mk('W',[['No in-house ordering app',.12],['Limited kitchen capacity at peak hours',.10],['Limited working capital',.10],['Brand is little known outside Melaka',.08],['Unstructured staff training',.08]]),
+  O:mk('O',[['Tourist arrivals to Melaka are rising',.12],['Orders through food delivery platforms are rising',.15],['Demand for premium local coffee is rising',.10],['Government SME digitalisation grants',.08],['New housing developments in Ayer Keroh',.05]]),
+  T:mk('T',[['International coffee chains opening branches nearby',.15],['World coffee bean prices are rising',.12],['Rising premises rental costs',.08],['Labour shortage in the F&B sector',.08],['Young consumers’ tastes change quickly',.07]])};
+ const c=(t,i)=>f[t][i-1].id;
+ const s=(type,text,refs,inQ)=>({id:nid('s'),type,text,refs,inQ});
+ const st=[s('SO','Open 3 new outlets in Melaka tourist hotspots',[c('S',1),c('S',4),c('O',1)],true),
+  s('SO','Launch premium bottled coffee for online sales',[c('S',1),c('S',5),c('O',3)],true),
+  s('WO','Develop an in-house ordering and membership app using a digitalisation grant',[c('W',1),c('O',2),c('O',4)],true),
+  s('WO','Open a cloud kitchen for delivery platform orders',[c('W',2),c('O',2),c('O',5)],false),
+  s('ST','Strengthen loyalty programme rewards to retain customers',[c('S',2),c('T',1)],false),
+  s('ST','Two-year fixed-price contract with the coffee bean supplier',[c('S',5),c('T',2)],false),
+  s('WT','Close underperforming outlets to cut rental costs',[c('W',3),c('T',3)],false),
+  s('WT','Structured staff training programme to reduce turnover',[c('W',5),c('T',4)],false)];
+ const q=st.filter(x=>x.inQ).map(x=>x.id);
+ const A={O:[[4,3,1],[1,3,4],[3,4,2],[1,2,4],null],T:[[2,3,4],null,[1,3,4],[1,3,2],[2,3,4]],S:[[4,3,2],[2,1,4],null,[4,1,2],[1,4,2]],W:[[1,2,4],[4,3,1],[1,3,4],[3,4,2],null]};
+ const as={};
+ for(const t of 'OTSW')A[t].forEach((r,i)=>{const id=f[t][i].id;as[id]=r?{dash:false,sc:Object.fromEntries(q.map((sid,j)=>[sid,r[j]]))}:{dash:true,sc:{}}});
+ const RT={S:[4,3,3,4,3],W:[1,2,1,2,2],O:[2,3,3,1,2],T:[3,2,2,2,3]};
+ for(const t of 'SWOT')f[t].forEach((x,i)=>x.r=RT[t][i]);
+ return {name:'Kopi Desa Sdn Bhd',sample:true,f,st,as,note:''};
+}
+const blank=()=>({name:'',sample:false,f:{S:[],W:[],O:[],T:[]},st:[],as:{},note:''});
+
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){D=null}
+if(!D||!D.f||D.sample)D=example();
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{D.student=STU;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}},250)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+
+const code=id=>{for(const t of 'SWOT'){const i=D.f[t].findIndex(x=>x.id===id);if(i>=0)return t+(i+1)}return null};
+const fac=id=>{for(const t of 'SWOT'){const x=D.f[t].find(x=>x.id===id);if(x)return x}return null};
+const scode=s=>s.type+(D.st.filter(x=>x.type===s.type).indexOf(s)+1);
+const refs=s=>s.refs.map(code).filter(Boolean);
+const qs=()=>D.st.filter(s=>s.inQ);
+const maxAS=()=>Math.max(4,qs().length);
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'swot'};
+const draft={SO:[],WO:[],ST:[],WT:[]};
+const SKEY='swot-qspm-student';let STU=null,editStu=false;
+try{STU=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+const stuOK=x=>x&&x.name&&/^\d{10}$/.test(x.id||'')&&x.grp;
+function vGate(){const x=STU||{};return `<form class="gate" id="gate" novalidate><h2>Student details</h2><p class="lead">Fill in your details before you start. They are printed on the report you copy.</p>
+ <label for="gName">Full name</label><input id="gName" autocomplete="name" value="${esc(x.name)}"><div class="err" id="eName"></div>
+ <label for="gId">Student ID</label><input id="gId" inputmode="numeric" maxlength="10" placeholder="2025123456" value="${esc(x.id)}"><div class="err" id="eId"></div>
+ <label for="gGrp">Class group</label><input id="gGrp" placeholder="e.g. BA2425A" value="${esc(x.grp)}"><div class="err" id="eGrp"></div>
+ <div class="bar"><button type="submit">Start →</button></div></form>`}
+function whoRender(){const w=document.getElementById('who');if(!stuOK(STU)||editStu){w.textContent='';return}
+ w.innerHTML=`Student: ${esc(STU.name)} · ${esc(STU.id)} · ${esc(STU.grp)}<button type="button" class="ghost" id="whoEdit">Change</button>`;
+ document.getElementById('whoEdit').onclick=()=>{editStu=true;render()}}
+
+/* ---------- step 1 ---------- */
+function vSwot(){
+ const box=t=>`<div class="card"><h3>${T[t]}<small>${D.f[t].length} factors</small></h3>
+ <p class="hint">${t==='S'||t==='W'?'Internal factors (for the IFE).':'External factors (for the EFE).'} Be specific, ideally with numbers.</p>
+ ${D.f[t].map((x,i)=>`<div class="frow"><span class="code">${t}${i+1}</span><input id="f-${x.id}" data-f="${x.id}" value="${esc(x.text)}" aria-label="${t}${i+1}"><button class="x" data-delf="${x.id}" aria-label="Delete ${t}${i+1}">×</button></div>`).join('')||'<div class="empty">No factors yet.</div>'}
+ <form class="add" data-addf="${t}"><input id="new-${t}" placeholder="Add a ${T[t].toLowerCase().replace(/(ies|s)$/,m=>m==='ies'?'y':'')}…" aria-label="New factor ${t}"><button type="submit">Add</button></form></div>`;
+ return `<h2>Step 1: List the SWOT factors</h2><p class="lead">Enter the key internal factors (strengths, weaknesses) and external factors (opportunities, threats) you have identified. Codes S1, W1, O1, T1 are used in the IFE, EFE, SWOT Matrix and QSPM.</p>
+ <div class="g2">${box('S')}${box('W')}${box('O')}${box('T')}</div>`;
+}
+
+/* ---------- step 2: IFE & EFE ---------- */
+const RLAB={S:[[4,'4 · Major strength'],[3,'3 · Minor strength']],W:[[1,'1 · Major weakness'],[2,'2 · Minor weakness']],O:[[4,'4 · Superior response'],[3,'3 · Above average'],[2,'2 · Average'],[1,'1 · Poor']]};RLAB.T=RLAB.O;
+function ieCalc(kind){const ts=kind==='IFE'?'SW':'OT';let w=0,sc=0,miss=0;for(const t of ts)for(const x of D.f[t]){const ww=+x.w||0;w+=ww;if(+x.r)sc+=ww*x.r;else miss++}return {w,sc,miss,ok:Math.abs(w-1)<.005}}
+function vIfe(){
+ const tbl=kind=>{const ts=kind==='IFE'?'SW':'OT';
+  const rows=t=>`<tr class="grp"><td colspan="4">${T[t]}</td></tr>`+D.f[t].map((x,i)=>`<tr><td><b>${t}${i+1}</b> ${esc(x.text)}</td>
+   <td class="num"><input class="w" id="w-${x.id}" data-w="${x.id}" inputmode="decimal" value="${esc(x.w??'')}" placeholder="0.00" aria-label="Weight ${t}${i+1}"></td>
+   <td><select class="rt" id="r-${x.id}" data-r="${x.id}" aria-label="Rating ${t}${i+1}"><option value="">·</option>${RLAB[t].map(([v,l])=>`<option value="${v}" ${+x.r===v?'selected':''}>${l}</option>`).join('')}</select></td>
+   <td class="num" data-ws="${x.id}"></td></tr>`).join('');
+  return `<div class="card"><h3>${kind} Matrix<small>${kind==='IFE'?'Internal Factor Evaluation':'External Factor Evaluation'}</small></h3>
+  <p class="hint">${kind==='IFE'?'Rating: strengths get 3 or 4, weaknesses get 1 or 2.':'Rating: how effectively the firm’s current strategies respond to each factor (1 poor to 4 superior), for both opportunities and threats.'}</p>
+  <div class="scroll"><table class="qt ie"><thead><tr><th>Key factors</th><th class="num">Weight</th><th>Rating</th><th class="num">Weighted score</th></tr></thead>
+  <tbody>${rows(ts[0])}${rows(ts[1])}</tbody>
+  <tfoot><tr><td>Total</td><td class="num" data-wt="${kind}"></td><td></td><td class="num" data-sc="${kind}"></td></tr></tfoot></table></div>
+  <p class="status" data-ies="${kind}" style="margin:12px 0 0"></p></div>`};
+ return `<h2>Step 2: IFE and EFE Matrices</h2><p class="lead">Assign each factor a weight from 0.00 to 1.00 based on its importance to success in the industry. IFE weights (S+W) must total 1.00, and EFE weights (O+T) must also total 1.00. These weights carry straight into the QSPM.</p>
+ <div class="g2 ieg">${tbl('IFE')}${tbl('EFE')}</div>
+ <p class="legend">Weighted score = weight × rating. The total weighted score ranges from 1.0 to 4.0, with an average of 2.5.</p>`;
+}
+function updateIE(){
+ document.querySelectorAll('[data-ws]').forEach(el=>{const x=fac(el.dataset.ws);el.textContent=(+x.w>0&&+x.r)?f2(x.w*x.r):''});
+ for(const k of ['IFE','EFE']){const c=ieCalc(k),wt=document.querySelector(`[data-wt="${k}"]`);if(!wt)continue;
+  wt.textContent=f2(c.w);wt.className='num '+(c.ok?'ok':'bad');document.querySelector(`[data-sc="${k}"]`).textContent=f2(c.sc);
+  const msg=k==='IFE'?(c.sc>=2.5?'internally strong position (≥ 2.5)':'internally weak position (< 2.5)'):(c.sc>=2.5?'the firm responds well to its external environment (≥ 2.5)':'response to the external environment is below average (< 2.5)');
+  document.querySelector(`[data-ies="${k}"]`).innerHTML=`<span class="s ${c.ok?'ok':'bad'}">${c.ok?'✓':'!'} Weights = ${f2(c.w)}${c.ok?'':' (must be 1.00)'}</span>`+(c.miss?`<span class="s bad">! ${c.miss} rating(s) missing</span>`:`<span class="s">Score ${f2(c.sc)}: ${msg}</span>`)}
+}
+
+/* ---------- step 3 ---------- */
+function vMatriks(){
+ const quad=k=>{const [a,b,title,def]=Q[k];const list=D.st.filter(s=>s.type===k);
+  const chips=[a,b].map(t=>D.f[t].map((x,i)=>`<button type="button" class="chip" data-chip="${k}|${x.id}" aria-pressed="${draft[k].includes(x.id)}" title="${esc(x.text)}">${t}${i+1}</button>`).join('')).join('');
+  return `<div class="quad q-${k}"><h3>${title}</h3><p class="def">${def}</p>
+  <div class="chips">${chips||'<span class="empty">Enter factors in Step 1 first.</span>'}</div>
+  <form class="add" data-adds="${k}"><input id="ns-${k}" placeholder="New ${k} strategy…" aria-label="New ${k} strategy"><button type="submit">Add</button></form>
+  <ul class="slist">${list.map((s,i)=>`<li><span class="code">${k}${i+1}</span><div><div class="txt" contenteditable="true" data-st="${s.id}">${esc(s.text)}</div><span class="refs">(${esc(refs(s).join(', ')||'no factors matched')})</span></div><button class="x" data-dels="${s.id}" aria-label="Delete ${k}${i+1}">×</button></li>`).join('')||'<li class="empty" style="display:block">No strategies yet.</li>'}</ul></div>`};
+ const fl=t=>`<ol>${D.f[t].map(x=>`<li>${esc(x.text)}</li>`).join('')}</ol>`;
+ const sl=k=>`<ol>${D.st.filter(s=>s.type===k).map(s=>`<li>${esc(s.text)} <span class="refs">(${esc(refs(s).join(', '))})</span></li>`).join('')}</ol>`;
+ return `<h2>Step 3: Match factors in the SWOT Matrix</h2><p class="lead">Select the factor codes being matched (e.g. S1 + O2), write the resulting strategy, then press Add. Click a strategy’s text to edit it.</p>
+ <div class="g2">${quad('SO')}${quad('WO')}${quad('ST')}${quad('WT')}</div>
+ <h2 style="margin-top:34px">Full SWOT Matrix (9 cells)</h2><p class="lead">Laid out as in Figure 6.3 of the textbook. The upper-left cell is always left blank.</p>
+ <div class="scroll"><table class="mtx"><tr><td></td><th>Strengths (S)${fl('S')}</th><th>Weaknesses (W)${fl('W')}</th></tr>
+ <tr><th>Opportunities (O)${fl('O')}</th><td class="q-SO"><b>SO Strategies</b>${sl('SO')}</td><td class="q-WO"><b>WO Strategies</b>${sl('WO')}</td></tr>
+ <tr><th>Threats (T)${fl('T')}</th><td class="q-ST"><b>ST Strategies</b>${sl('ST')}</td><td class="q-WT"><b>WT Strategies</b>${sl('WT')}</td></tr></table></div>`;
+}
+
+/* ---------- step 3 ---------- */
+function vPilih(){
+ const n=qs().length;
+ const msg=n<2?`<span class="bad">Select at least 2 strategies to compare.</span>`:n>6?`<span class="bad">${n} strategies selected. 2 to 6 is easier to evaluate.</span>`:`<span class="ok">${n} strategies selected for the QSPM.</span>`;
+ return `<h2>Step 4: Select alternative strategies for the QSPM</h2><p class="lead">The QSPM compares feasible alternative strategies. Pick strategies that compete with each other (e.g. open new outlets <i>or</i> build an app), not ones that could simply all be done at once.</p>
+ <p class="status">${msg}</p>
+ <div class="pick">${Object.keys(Q).map(k=>`<div class="quad q-${k}"><h3>${Q[k][2]}</h3>${D.st.filter(s=>s.type===k).map(s=>`<label><input type="checkbox" id="pk-${s.id}" data-pick="${s.id}" ${s.inQ?'checked':''}><span class="code">${scode(s)}</span><span>${esc(s.text)} <span class="refs">(${esc(refs(s).join(', '))})</span></span></label>`).join('')||'<div class="empty">No strategies. Add them in Step 3.</div>'}</div>`).join('')}</div>`;
+}
+
+/* ---------- step 4 ---------- */
+function calc(){
+ const S=qs(),tot=Object.fromEntries(S.map(s=>[s.id,0]));
+ const sums={ext:0,int:0},rowW={};let incomplete=0,dup=0,blankW=0;
+ for(const t of 'OTSW')for(const x of D.f[t]){
+  const w=+x.w||0;if(!(+x.w>0))blankW++;sums[t==='O'||t==='T'?'ext':'int']+=w;
+  const a=D.as[x.id]||{dash:false,sc:{}};if(a.dash)continue;
+  const vals=S.map(s=>+a.sc[s.id]||0),got=vals.filter(v=>v>0);
+  let warn='';if(got.length&&got.length<S.length){warn='Rate every strategy or use “—”.';incomplete++}
+  else if(!got.length&&S.length){warn='Not rated yet.';incomplete++}
+  if(new Set(got).size<got.length){warn+=(warn?' ':'')+'Same AS used twice in this row.';dup++}
+  rowW[x.id]=warn;S.forEach((s,j)=>tot[s.id]+=w*vals[j]);
+ }
+ const extOK=Math.abs(sums.ext-1)<.005,intOK=Math.abs(sums.int-1)<.005;
+ return {S,tot,sums,rowW,incomplete,dup,blankW,extOK,intOK,valid:extOK&&intOK&&!incomplete&&!dup&&S.length>=2};
+}
+function statusHTML(c){
+ const s=(ok,t)=>`<span class="s ${ok?'ok':'bad'}">${ok?'✓':'!'} ${t}</span>`;
+ return s(c.extOK,`External weights (O+T) = ${f2(c.sums.ext)}`)+s(c.intOK,`Internal weights (S+W) = ${f2(c.sums.int)}`)+s(!c.incomplete,c.incomplete?`${c.incomplete} row(s) incomplete`:'All rows complete')+s(!c.dup,c.dup?`${c.dup} row(s) with repeated AS`:'No repeated AS');
+}
+function vQspm(){
+ const S=qs(),n=maxAS();
+ if(S.length<2)return `<h2>Step 5: QSPM</h2><p class="lead">Select at least 2 strategies in Step 4 first.</p>`;
+ const opts=v=>`<option value="">·</option>`+Array.from({length:n},(_,i)=>`<option ${+v===i+1?'selected':''}>${i+1}</option>`).join('');
+ const row=(t,x,i)=>{const a=D.as[x.id]||{dash:false,sc:{}};
+  return `<tr data-row="${x.id}" class="${a.dash?'dash':''}"><td><b>${t}${i+1}</b> ${esc(x.text)}<span class="wmsg" data-wm="${x.id}"></span></td>
+  <td class="num">${+x.w>0?f2(+x.w):'<span class="bad">none</span>'}</td>
+  <td><label style="display:flex;gap:4px;align-items:center;font-size:13px"><input type="checkbox" id="d-${x.id}" data-dash="${x.id}" ${a.dash?'checked':''} style="min-height:0;width:18px;height:18px">—</label></td>
+  ${S.map(s=>a.dash?`<td class="sc num">—</td><td class="sc num">—</td>`:`<td class="sc"><select id="as-${x.id}-${s.id}" data-as="${x.id}|${s.id}" aria-label="AS ${t}${i+1} ${scode(s)}">${opts(a.sc[s.id])}</select></td><td class="num" data-tas="${x.id}|${s.id}"></td>`).join('')}</tr>`};
+ const grp=(t)=>`<tr class="grp"><td colspan="${3+S.length*2}">${T[t]}</td></tr>`+D.f[t].map((x,i)=>row(t,x,i)).join('');
+ return `<h2>Step 5: Quantitative Strategic Planning Matrix (QSPM)</h2>
+ <p class="lead">Weights come straight from the IFE and EFE Matrices (Step 2; change them there if needed). Enter Attractiveness Scores (AS) row by row. Tick “—” if a factor does not affect the choice between strategies. TAS = weight × AS.</p>
+ <p class="status" id="qstat"></p>
+ <div class="scroll"><table class="qt"><thead><tr><th>Key factors</th><th class="num">Weight</th><th>No effect</th>${S.map(s=>`<th colspan="2" class="sh">${scode(s)}<span title="${esc(s.text)}">${esc(s.text)}</span></th>`).join('')}</tr>
+ <tr><th></th><th></th><th></th>${S.map(()=>`<th class="num">AS</th><th class="num">TAS</th>`).join('')}</tr></thead>
+ <tbody>${grp('O')}${grp('T')}${grp('S')}${grp('W')}</tbody>
+ <tfoot><tr><td colspan="3">Sum Total Attractiveness Score (STAS)</td>${S.map(s=>`<td></td><td class="num" data-stas="${s.id}"></td>`).join('')}</tr></tfoot></table></div>
+ <p class="legend">AS: 1 = not attractive, 2 = somewhat attractive, 3 = reasonably attractive, 4 = highly attractive${n>4?`; with ${n} strategies, use a range of 1 to ${n} so each strategy gets a different score`:''}. O+T weights must total 1.00, and S+W must also total 1.00 (set in Step 2).</p>
+ <div class="bar"><button class="ghost" type="button" id="copyTsv">Copy QSPM table (for Excel)</button></div>`;
+}
+function updateQ(){
+ const c=calc();const st=document.getElementById('qstat');if(st)st.innerHTML=statusHTML(c);
+ document.querySelectorAll('[data-tas]').forEach(el=>{const [fid,sid]=el.dataset.tas.split('|');const v=+(D.as[fid]?.sc?.[sid])||0;el.textContent=v?f2((+fac(fid).w||0)*v):''});
+ document.querySelectorAll('[data-stas]').forEach(el=>el.textContent=f2(c.tot[el.dataset.stas]));
+ document.querySelectorAll('[data-wm]').forEach(el=>{const m=c.rowW[el.dataset.wm]||'';el.textContent=m;el.closest('tr').classList.toggle('warn',!!m)});
+}
+
+/* ---------- step 5 ---------- */
+function vKeputusan(){
+ const c=calc();if(c.S.length<2)return `<h2>Step 6: Decision</h2><p class="lead">Complete Steps 4 and 5 first.</p>`;
+ const rank=[...c.S].sort((a,b)=>c.tot[b.id]-c.tot[a.id]);const top=rank[0],second=rank[1],mx=c.tot[top.id]||1;
+ const tie=Math.abs(c.tot[top.id]-c.tot[second.id])<.005;
+ const tas=(fid,sid)=>{const a=D.as[fid];if(!a||a.dash)return 0;return (+fac(fid).w||0)*(+a.sc[sid]||0)};
+ const all=[...'OTSW'].flatMap(t=>D.f[t]);
+ const adv=all.map(x=>({x,d:tas(x.id,top.id)-tas(x.id,second.id),v:tas(x.id,top.id)})).filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,5);
+ const gap=f2(c.tot[top.id]-c.tot[second.id]);
+ const rec=tie?`The top two strategies have the same STAS. Review the AS for the most heavily weighted factors before deciding.`:
+  `Based on the QSPM, ${esc(D.name||'the company')} is recommended to pursue strategy <b>${scode(top)}: ${esc(top.text)}</b>. It has the highest STAS at ${f2(c.tot[top.id])}, ahead of ${scode(second)} (${f2(c.tot[second.id])}) by ${gap} points. The strategy comes from matching ${esc(refs(top).join(', ')||'SWOT factors')} in the SWOT Matrix. Its main advantage over ${scode(second)} comes from ${adv.slice(0,3).map(r=>`${code(r.x.id)} (${esc(r.x.text)})`).join(', ')||'the factors rated'}.`;
+ const chk=[[c.extOK,`External weights = ${f2(c.sums.ext)}`],[c.intOK,`Internal weights = ${f2(c.sums.int)}`],[!c.incomplete,c.incomplete?`${c.incomplete} QSPM row(s) incomplete`:'All QSPM rows complete'],[!c.dup,c.dup?`${c.dup} row(s) with repeated AS`:'No repeated AS within rows']];
+ return `<h2>Step 6: Recommended strategy</h2><p class="lead">The highest STAS marks the most attractive strategy given the factors rated. Weigh this result alongside cost, organisational culture and internal politics (Chapter 6).</p>
+ <div class="res"><div>
+  <div class="bars">${rank.map((s,i)=>`<div class="r ${i===0&&!tie?'win':''}"><div class="lab"><b>${scode(s)}</b>${esc(s.text)}</div><div class="trk"><div class="fill" style="width:${Math.max(2,c.tot[s.id]/mx*100)}%"></div></div><div class="v">${f2(c.tot[s.id])}</div></div>`).join('')}</div>
+  <h3 style="margin:22px 0 6px;font-size:18px">Factors that most separate ${scode(top)} from ${scode(second)}</h3>
+  <div class="scroll"><table class="contrib"><thead><tr><th>Factor</th><th class="num">TAS ${scode(top)}</th><th class="num">Gap</th></tr></thead><tbody>${adv.map(r=>`<tr><td><b>${code(r.x.id)}</b> ${esc(r.x.text)}</td><td class="num">${f2(r.v)}</td><td class="num">+${f2(r.d)}</td></tr>`).join('')||'<tr><td colspan="3">None.</td></tr>'}</tbody></table></div>
+ </div><div>
+  <div class="slab"><div class="k">${tie?'Tie':'Chosen strategy'} · ${esc(Q[top.type][2])}</div><div class="big">${f2(c.tot[top.id])}</div><h3>${scode(top)}: ${esc(top.text)}</h3><div style="font-size:14px">Matched from ${esc(refs(top).join(', '))}</div></div>
+  <h3 style="margin:20px 0 6px;font-size:18px">Validity checks</h3>
+  <ul class="checks">${chk.map(([ok,t])=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'!'} ${t}</li>`).join('')}</ul>
+  ${c.valid?'':'<p class="bad" style="font-size:14px;font-weight:600">The result is not fully valid yet. Fix the items marked ! in Step 2 or Step 5.</p>'}
+  <div class="rec"><h3 style="margin:0 0 6px;font-size:18px">Recommendation</h3><p id="recText">${rec}</p></div>
+  <label for="note" style="font-weight:700;font-size:15px">Your justification (implementation, cost, risk)</label>
+  <textarea id="note" placeholder="Example: This strategy will be implemented over 12 months at an estimated cost of RM… because…">${esc(D.note)}</textarea>
+  <div class="bar"><button type="button" id="copyRep">Copy full report</button></div>
+ </div></div>`;
+}
+
+/* ---------- text exports ---------- */
+function tsv(){const c=calc(),S=c.S;const L=[['Name',STU?.name||''].join('\t'),['Student ID',STU?.id||''].join('\t'),['Group',STU?.grp||''].join('\t'),'',['Key factors','Weight',...S.flatMap(s=>[scode(s)+' AS',scode(s)+' TAS'])].join('\t')];
+ for(const t of 'OTSW'){L.push(T[t]);D.f[t].forEach((x,i)=>{const a=D.as[x.id]||{sc:{}};L.push([`${t}${i+1} ${x.text}`,x.w??'',...S.flatMap(s=>a.dash?['—','—']:[a.sc[s.id]||'',a.sc[s.id]?f2((+x.w||0)*a.sc[s.id]):''])].join('\t'))})}
+ L.push(['STAS','',...S.flatMap(s=>['',f2(c.tot[s.id])])].join('\t'));return L.join('\n')}
+function report(){const c=calc();const r=[`Name: ${STU?.name||''}`,`Student ID: ${STU?.id||''}`,`Group: ${STU?.grp||''}`,'',`STRATEGIC ANALYSIS: ${D.name||'(company)'}`,''];
+ for(const t of 'SWOT'){r.push(T[t]);D.f[t].forEach((x,i)=>r.push(`  ${t}${i+1}. ${x.text}`))}
+ r.push('',`IFE total weighted score: ${f2(ieCalc('IFE').sc)} | EFE total weighted score: ${f2(ieCalc('EFE').sc)}`);
+ r.push('','SWOT MATRIX');for(const k in Q){r.push(Q[k][2]);D.st.filter(s=>s.type===k).forEach(s=>r.push(`  ${scode(s)}. ${s.text} (${refs(s).join(', ')})`))}
+ r.push('','QSPM (STAS)');[...c.S].sort((a,b)=>c.tot[b.id]-c.tot[a.id]).forEach(s=>r.push(`  ${scode(s)}  ${f2(c.tot[s.id])}  ${s.text}`));
+ const el=document.getElementById('recText');r.push('','RECOMMENDATION',el?el.textContent:'');if(D.note)r.push('','JUSTIFICATION',D.note);return r.join('\n')}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){showPanel(txt)}}
+
+/* ---------- data panel ---------- */
+const panel=document.getElementById('panel');
+function showPanel(prefill){panel.hidden=false;panel.innerHTML=`<p class="hint" style="margin-top:0">${prefill?'Copy the text below manually.':'Save your work: copy this JSON text into a file or email. To load it again, paste the JSON text and press Load, or choose a .json file.'}</p>
+ <textarea id="json">${esc(prefill??JSON.stringify(D))}</textarea>
+ <div class="bar">${prefill?'':'<button type="button" id="pCopy">Copy JSON</button><button type="button" class="ghost" id="pLoad">Load from text</button><input type="file" id="pFile" accept=".json,application/json" aria-label="Load JSON file">'}<button type="button" class="ghost" id="pClose">Close</button></div>`}
+function loadJSON(txt){try{const d=JSON.parse(txt);if(!d.f||!d.st)throw 0;D=d;save();panel.hidden=true;render();toast('Data loaded')}catch(e){toast('Invalid JSON text')}}
+panel.addEventListener('click',e=>{const id=e.target.id;
+ if(id==='pClose')panel.hidden=true;
+ if(id==='pCopy')copy(JSON.stringify(D),'JSON copied');
+ if(id==='pLoad')loadJSON(document.getElementById('json').value);
+ if(id==='rYes'){D=blank();save();panel.hidden=true;location.hash='#swot';render();toast('Blank worksheet ready')}
+ if(id==='rEx'){D=example();save();panel.hidden=true;render();toast('Sample data loaded')}});
+panel.addEventListener('change',e=>{if(e.target.id==='pFile'&&e.target.files[0])e.target.files[0].text().then(loadJSON)});
+document.getElementById('dataBtn').onclick=()=>{if(!panel.hidden&&panel.querySelector('#pCopy'))panel.hidden=true;else showPanel()};
+document.getElementById('resetBtn').onclick=()=>{panel.hidden=false;panel.innerHTML=`<p style="margin:0 0 10px;font-weight:600">Clear all factors, strategies and scores? Save the JSON first if needed.</p><div class="bar" style="margin:0"><button type="button" id="rYes">Yes, start new</button><button type="button" class="ghost" id="rEx">Load sample data</button><button type="button" class="ghost" id="pClose">Cancel</button></div>`};
+
+/* ---------- render & events ---------- */
+const V=document.getElementById('view');
+function render(){const v=view();
+ document.querySelectorAll('nav.steps a').forEach(a=>{if(a.getAttribute('href')==='#'+v){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'center'})}else a.removeAttribute('aria-current')});
+ document.getElementById('coName').value=D.name||'';
+ document.getElementById('sampleNote').hidden=!D.sample;
+ whoRender();
+ if(!stuOK(STU)||editStu){document.querySelector('nav.steps').hidden=true;V.innerHTML=vGate();return}
+ document.querySelector('nav.steps').hidden=false;
+ const i=VIEWS.indexOf(v);
+ V.innerHTML={swot:vSwot,ife:vIfe,matrix:vMatriks,select:vPilih,qspm:vQspm,decision:vKeputusan}[v]()+
+  `<div class="navbtns">${i>0?`<a class="bl ghost" href="#${VIEWS[i-1]}">← Back</a>`:'<span></span>'}${i<VIEWS.length-1?`<a class="bl" href="#${VIEWS[i+1]}">Next →</a>`:''}</div>`;
+ if(v==='qspm')updateQ();
+ if(v==='ife')updateIE();
+}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+document.getElementById('coName').addEventListener('input',e=>{D.name=e.target.value;save()});
+
+V.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='gate'){const n=document.getElementById('gName').value.trim().replace(/\s+/g,' '),id=document.getElementById('gId').value.replace(/\s/g,''),g=document.getElementById('gGrp').value.trim().toUpperCase();
+  document.getElementById('eName').textContent=n.length<3?'Enter your full name.':'';document.getElementById('eId').textContent=/^\d{10}$/.test(id)?'':'Student ID must be 10 digits.';document.getElementById('eGrp').textContent=g?'':'Enter your class group.';
+  if(n.length<3||!/^\d{10}$/.test(id)||!g)return;STU={name:n,id,grp:g};try{localStorage.setItem(SKEY,JSON.stringify(STU))}catch(e){}editStu=false;render();window.scrollTo(0,0);return}
+ if(f.dataset.addf){const t=f.dataset.addf,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;D.f[t].push({id:nid(t),text:v,w:'',r:''});save();render();document.getElementById('new-'+t).focus()}
+ if(f.dataset.adds){const k=f.dataset.adds,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return toast('Write a strategy first');
+  if(!draft[k].length)toast('Tip: select the factor codes being matched');D.st.push({id:nid('s'),type:k,text:v,refs:[...draft[k]],inQ:false});draft[k]=[];save();render();document.getElementById('ns-'+k).focus()}});
+V.addEventListener('input',e=>{const d=e.target.dataset;
+ if(d.f){fac(d.f).text=e.target.value;save()}
+ if(d.st){D.st.find(s=>s.id===d.st).text=e.target.textContent;save()}
+ if(d.w){fac(d.w).w=e.target.value.replace(',','.');save();updateIE()}
+ if(e.target.id==='note'){D.note=e.target.value;save()}});
+V.addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.r){fac(d.r).r=+e.target.value||'';save();updateIE()}
+ if(d.pick){D.st.find(s=>s.id===d.pick).inQ=e.target.checked;save();render()}
+ if(d.dash){const a=D.as[d.dash]||(D.as[d.dash]={dash:false,sc:{}});a.dash=e.target.checked;save();render();document.getElementById('d-'+d.dash)?.focus()}
+ if(d.as){const [fid,sid]=d.as.split('|');const a=D.as[fid]||(D.as[fid]={dash:false,sc:{}});if(e.target.value)a.sc[sid]=+e.target.value;else delete a.sc[sid];save();updateQ()}});
+V.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.delf){for(const t of 'SWOT')D.f[t]=D.f[t].filter(x=>x.id!==d.delf);D.st.forEach(s=>s.refs=s.refs.filter(r=>r!==d.delf));delete D.as[d.delf];save();render()}
+ if(d.dels){D.st=D.st.filter(s=>s.id!==d.dels);save();render()}
+ if(d.chip){const [k,id]=d.chip.split('|');const a=draft[k];const i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);b.setAttribute('aria-pressed',i<0)}
+ if(b.id==='copyTsv')copy(tsv(),'QSPM table copied, paste into Excel');
+ if(b.id==='copyRep')copy(report(),'Report copied');});
+V.addEventListener('keydown',e=>{if(e.target.dataset.st&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
+render();
+}
+</script>
+<script>
+try{localStorage.setItem('swot-qspm-lang','en')}catch(e){}
+document.getElementById('langBtn').addEventListener('click',()=>{try{localStorage.setItem('swot-qspm-lang','ms')}catch(e){}});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

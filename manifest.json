@@ -1,0 +1,16 @@
+{
+  "name": "Studio SWOT–QSPM",
+  "short_name": "SWOT-QSPM",
+  "description": "SWOT → IFE/EFE → Matriks SWOT → QSPM untuk pelajar MGT659 / SWOT to QSPM strategy tool for students.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#101418",
+  "lang": "ms",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
